@@ -1,0 +1,173 @@
+#############################################
+# AFUSTA SUG Portal
+# .htaccess
+#############################################
+
+Options -Indexes
+
+# Disable directory listing
+IndexIgnore *
+
+# Default page
+DirectoryIndex index.php index.html
+
+#############################################
+# URL REWRITE
+#############################################
+
+RewriteEngine On
+
+# Remove .php extension
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^([^/]+)/?$ $1.php [L]
+
+#############################################
+# FORCE HTTPS (Uncomment after SSL is installed)
+#############################################
+
+# RewriteCond %{HTTPS} !=on
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+#############################################
+# REMOVE TRAILING SLASH
+#############################################
+
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [L,R=301]
+
+#############################################
+# CUSTOM ERROR PAGES
+#############################################
+
+ErrorDocument 403 /403.php
+ErrorDocument 404 /404.php
+ErrorDocument 500 /500.php
+
+#############################################
+# PREVENT ACCESS TO IMPORTANT FILES
+#############################################
+
+<FilesMatch "^(config\.php|database\.php|composer\.json|composer\.lock|package\.json|package-lock\.json|\.env)$">
+    Require all denied
+</FilesMatch>
+
+#############################################
+# BLOCK ACCESS TO SQL FILES
+#############################################
+
+<FilesMatch "\.(sql|bak|log)$">
+    Require all denied
+</FilesMatch>
+
+#############################################
+# BLOCK HIDDEN FILES
+#############################################
+
+RedirectMatch 403 /\..*$
+
+#############################################
+# PROTECT INCLUDES
+#############################################
+
+RewriteRule ^includes/ - [F,L]
+RewriteRule ^config/ - [F,L]
+RewriteRule ^database/ - [F,L]
+
+#############################################
+# ALLOW UPLOADS
+#############################################
+
+RewriteRule ^uploads/ - [L]
+
+#############################################
+# GZIP COMPRESSION
+#############################################
+
+<IfModule mod_deflate.c>
+
+AddOutputFilterByType DEFLATE text/plain
+AddOutputFilterByType DEFLATE text/html
+AddOutputFilterByType DEFLATE text/xml
+AddOutputFilterByType DEFLATE text/css
+AddOutputFilterByType DEFLATE application/javascript
+AddOutputFilterByType DEFLATE application/json
+AddOutputFilterByType DEFLATE application/xml
+AddOutputFilterByType DEFLATE image/svg+xml
+
+</IfModule>
+
+#############################################
+# BROWSER CACHING
+#############################################
+
+<IfModule mod_expires.c>
+
+ExpiresActive On
+
+ExpiresByType text/css "access plus 30 days"
+ExpiresByType application/javascript "access plus 30 days"
+
+ExpiresByType image/png "access plus 1 year"
+ExpiresByType image/jpeg "access plus 1 year"
+ExpiresByType image/gif "access plus 1 year"
+ExpiresByType image/webp "access plus 1 year"
+ExpiresByType image/svg+xml "access plus 1 year"
+ExpiresByType image/x-icon "access plus 1 year"
+
+ExpiresByType font/woff "access plus 1 year"
+ExpiresByType font/woff2 "access plus 1 year"
+
+</IfModule>
+
+#############################################
+# SECURITY HEADERS
+#############################################
+
+<IfModule mod_headers.c>
+
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set X-XSS-Protection "1; mode=block"
+
+</IfModule>
+
+#############################################
+# DISABLE TRACE
+#############################################
+
+TraceEnable Off
+
+#############################################
+# BLOCK COMMON BAD BOTS
+#############################################
+
+SetEnvIfNoCase User-Agent "^ZmEu" bad_bot
+SetEnvIfNoCase User-Agent "^Morfeus" bad_bot
+SetEnvIfNoCase User-Agent "^AhrefsBot" bad_bot
+SetEnvIfNoCase User-Agent "^MJ12bot" bad_bot
+
+<RequireAll>
+    Require all granted
+    Require not env bad_bot
+</RequireAll>
+
+#############################################
+# DISABLE HOTLINKING
+#############################################
+
+RewriteCond %{HTTP_REFERER} !^$
+RewriteCond %{HTTP_REFERER} !^https?://(www\.)?yourdomain\.com [NC]
+RewriteRule \.(jpg|jpeg|png|gif|webp)$ - [F]
+
+#############################################
+# PHP SETTINGS
+#############################################
+
+php_flag display_errors Off
+php_flag log_errors On
+
+#############################################
+# END
+#############################################
